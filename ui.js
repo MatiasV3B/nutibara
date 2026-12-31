@@ -3,15 +3,15 @@ import {h,Fragment,useState,useEffect,useSyncExternalStore,createRoot,Theme,neut
 import {LIST,ROUTES} from './missions.js';
 import {RADIO} from './audio.js';
 const $=i=>document.getElementById(i);
-let S={view:'menu',sel:'libre',set:false,stars:{},paint:'#c4161c',tod:'golden',quality:'alta',sound:true,radio:0,cash:0,fps:true,result:null};const L=new Set();
-export const store={get:()=>S,set(p){S={...S,...p};L.forEach(f=>f());try{localStorage.setItem('laureles',JSON.stringify({stars:S.stars,paint:S.paint,quality:S.quality,sound:S.sound,radio:S.radio,cash:S.cash,fps:S.fps}))}catch{}},sub:f=>(L.add(f),()=>L.delete(f))};
+let S={view:'menu',sel:'libre',set:false,stars:{},paint:'#c4161c',tod:'golden',quality:'alta',sound:true,radio:0,cash:0,fps:true,qset:false,result:null};const L=new Set();
+export const store={get:()=>S,set(p){S={...S,...p};L.forEach(f=>f());try{localStorage.setItem('laureles',JSON.stringify({stars:S.stars,paint:S.paint,quality:S.quality,sound:S.sound,radio:S.radio,cash:S.cash,fps:S.fps,qset:S.qset}))}catch{}},sub:f=>(L.add(f),()=>L.delete(f))};
 try{Object.assign(S,JSON.parse(localStorage.getItem('laureles')||'{}'));if(typeof S.radio!='number')S.radio=0}catch{}
 export const PAINT=[['#c4161c','Rojo'],['#eef0f1','Blanco'],['#0d0f12','Negro'],['#1c3f86','Azul'],['#5b6066','Gris'],['#ffb700','Amarillo'],['#0f5a3c','Verde']];
 const Stars=({n})=>h('span',{className:'stars',role:'img','aria-label':`${n} de 3 estrellas`},[0,1,2].map(i=>h('svg',{key:i,viewBox:'0 0 24 24',className:i<n?'on':''},h('path',{d:'M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z'}))));
 const Seg=({label,value,set,items})=>h('div',{className:'opt'},h('span',null,label),h(SegmentedControl,{label,value,onChange:set,size:'md'},items.map(([v,l])=>h(SegmentedControlItem,{key:v,value:v,label:l}))));
 const TOD=[['golden','Atardecer'],['day','Día'],['night','Noche'],['rain','Lluvia']],Q=[['ultra','Ultra'],['alta','Alta'],['media','Media'],['baja','Baja']];
 const KEYS=[['W A S D','Manejar'],['Espacio','Freno de mano'],['C','Cambiar cámara'],['M','Mapa'],['L','Luces'],['T','Hora del día'],['H','Pito'],['E','Hablar o subir gente'],['Q','Cambiar emisora'],['F','Reparar el carro'],['R','Volver a la vía']];
-const Settings=({g})=>{const s=S;return h('div',{className:'sets'},h(Seg,{label:'Hora',value:s.tod,set:v=>{store.set({tod:v});g.setTod(v)},items:TOD}),h(Seg,{label:'Gráficos',value:s.quality,set:v=>{store.set({quality:v});g.setQuality(v)},items:Q}),
+const Settings=({g})=>{const s=S;return h('div',{className:'sets'},h(Seg,{label:'Hora',value:s.tod,set:v=>{store.set({tod:v});g.setTod(v)},items:TOD}),h(Seg,{label:'Gráficos',value:s.quality,set:v=>{store.set({quality:v,qset:true});g.setQuality(v)},items:Q}),
   h(Seg,{label:'Radio',value:String(s.radio),set:v=>{store.set({radio:+v});g.snd.start();g.snd.setRadio(+v)},items:[['-1','Apagada'],...RADIO.map((r,i)=>[String(i),r.name])]}),
   h('div',{className:'sw'},h(Switch,{label:'Sonido',value:s.sound,onChange:v=>{store.set({sound:v});g.snd.toggle(v)}}),h(Switch,{label:'Ver FPS',value:s.fps,onChange:v=>store.set({fps:v})})),
   h('table',{className:'keys'},h('tbody',null,KEYS.map(([k,l])=>h('tr',{key:k},h('th',{scope:'row'},k),h('td',null,l)))))) };
